@@ -154,14 +154,6 @@ class Client:
         """Read the immutable version and billing rules effective now."""
         return self.get("billing/rate-card")
 
-    def estimate_credit_cost(self, method: str, path: str, *, params=None, body=None) -> dict[str, Any]:
-        request = {"method": method, "path": "/" + path.removeprefix("/api/v1/").lstrip("/")}
-        if params is not None:
-            request["params"] = params
-        if body is not None:
-            request["body"] = body
-        return self.post("billing/estimate", request)
-
     def _request(self, method: str, path: str, *, params=None, body=None, max_credits=None, workflow_id=None) -> BilledResponse:
         if (
             not path
@@ -410,7 +402,6 @@ get = _shortcut(Client.get)
 get_with_receipt = _shortcut(Client.get_with_receipt)
 post_with_receipt = _shortcut(Client.post_with_receipt)
 rate_card = _shortcut(Client.rate_card)
-estimate_credit_cost = _shortcut(Client.estimate_credit_cost)
 post = _shortcut(Client.post)
 prices = _shortcut(Client.prices)
 price_history = _shortcut(Client.price_history)

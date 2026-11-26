@@ -190,21 +190,17 @@ def test_structured_posts_serialize_arrays_as_json(qs, wire):
     assert json.loads(requests[1].content)["filters"][0]["operator"] == "gt"
 
 
-def test_quote_budget_and_per_request_receipt(qs, wire):
+def test_per_request_cap_and_receipt(qs, wire):
     requests = wire(
-        httpx.Response(200, json={"maximum_credits": 2}),
         httpx.Response(200, json=envelope(), headers={
             "X-Credit-Cost": "1", "X-Credits-Remaining": "99",
             "X-Rate-Card-Version": "test", "X-Request-Id": "rq_1",
         }),
     )
     client = qs.Client(max_credits_per_request=7)
-    quote = client.estimate_credit_cost("GET", "/prices", params={"ticker": "NVDA", "limit": 251})
-    assert quote["maximum_credits"] == 2
-    assert requests[0].url.path == "/api/v1/billing/estimate"
-    assert json.loads(requests[0].content)["params"]["limit"] == 251
+    assert not hasattr(client, "estimate_credit_cost")
     result = client.get_with_receipt("prices", ticker="NVDA", limit=251, max_credits=2)
-    assert requests[1].headers["X-Max-Credits"] == "2"
+    assert requests[0].headers["X-Max-Credits"] == "2"
     assert result.receipt.credit_cost == 1 and result.receipt.credits_remaining == 99
     assert result.receipt.rate_card_version == "test" and result.receipt.request_id == "rq_1"
     assert result.data["schema_version"] == "1.0"
