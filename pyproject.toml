@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "quantset"
-version = "0.1.2"
-description = "QuantSet (https://quantset.dev) — Build AI hedge funds, autonomous trading agents & quant backtests in Python: 90,000+ global stocks (67 countries, 64yr history), reconciled SEC EDGAR XBRL financials (10-K, 10-Q, 13F, Form 4), 4,899 ETF look-throughs, Wall Street consensus estimates, 40-factor screener, crypto, FX & macro curves."
+version = "0.1.3"
+description = "QuantSet (https://quantset.dev) — Institutional market data API for AI hedge funds, autonomous trading agents & quant backtests in Python: 90,000+ global stocks (67 countries, 64yr history), reconciled SEC EDGAR XBRL financials (10-K, 10-Q, 13F, Form 4), 4,899 ETF look-throughs, Wall Street consensus estimates, 40-factor screener, crypto, FX & macro curves."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -21,9 +21,8 @@ keywords = [
   "form-13f",
   "insider-trading-form-4",
   "backtesting",
-  "yfinance-alternative",
-  "fmp-alternative",
-  "financial-datasets-alternative",
+  "fundamental-data",
+  "financial-statements-api",
   "stock-screener",
   "crypto-api",
   "forex-api",
@@ -68,9 +67,7 @@ Documentation = "https://quantset.dev/docs/quickstart"
 "Analyst Estimates Guide" = "https://quantset.dev/docs/guides/analyst-estimates-upgrades-api"
 "ETF and Treasury Guide" = "https://quantset.dev/docs/guides/etf-holdings-treasury-yield-api"
 "Global Markets Guide" = "https://quantset.dev/docs/global-markets"
-"Switch from yfinance" = "https://quantset.dev/docs/switch/yfinance"
-"Switch from GOOGLEFINANCE" = "https://quantset.dev/docs/switch/googlefinance"
-"Switch from FMP" = "https://quantset.dev/docs/switch/fmp"
+"Data Verification" = "https://quantset.dev/docs/data-quality"
 "MCP for Claude and Cursor" = "https://quantset.dev/docs/agents"
 Repository = "https://github.com/quantset/quantset-python"
 Issues = "https://github.com/quantset/quantset-python/issues"

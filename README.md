@@ -1,12 +1,12 @@
 # QuantSet — Build AI Hedge Funds, Autonomous Trading Agents & Quant Backtests in Python
 
-**Power your AI hedge fund, autonomous equity research agents, systematic backtesters, and multi-asset trading platforms with institutional market data—without broken `yfinance` scrapers, `429` IP bans, or $24,000/yr terminal contracts.**
+**Power your AI hedge fund, autonomous equity research agents, systematic backtesters, and multi-asset trading platforms with provenance-stamped institutional market data.**
 
 **[QuantSet](https://quantset.dev)** gives Python quants, AI agent builders, and trading systems **90,000+ global stocks across 67 countries** (64 years of survivorship-checked US daily OHLCV back to **1962**; S&P 500 to **1927**), **127M+ reconciled SEC EDGAR XBRL facts (`10-K`, discrete quarterly `10-Q`, `Form 13F`, `Form 4` w/ Rule 10b5-1 insider flags, segments & debt walls)**, **4,899 ETF look-through holdings (`175k+` N-PORT constituents)**, **Wall Street consensus estimates & price targets**, a **40+ factor point-in-time stock screener**, **734 crypto pairs**, **42 FX currencies**, **hourly & 5-minute intraday bars**, and **live U.S. Treasury / TIPS / FRED macroeconomic curves**—all in one fast, typed Python SDK with `.to_df()` Pandas & Polars support.
 
 Zero signup required to try: works **immediately out of the box** on benchmark US, London, Tokyo, India, ETF, index, macro, and crypto symbols (`mw_demo`).
 
-**[Live Playground](https://quantset.dev/docs/api)** · **[60-Second Quickstart](https://quantset.dev/docs/quickstart)** · **[vs. yfinance](https://quantset.dev/docs/switch/yfinance)** · **[1-Line FMP Migration](https://quantset.dev/docs/switch/fmp)** · **[7 Buyside Agent Skills](https://github.com/quantset/skills)**
+**[Live Playground](https://quantset.dev/docs/api)** · **[60-Second Quickstart](https://quantset.dev/docs/quickstart)** · **[SEC EDGAR XBRL Guide](https://quantset.dev/docs/guides/sec-edgar-xbrl-api)** · **[Data Verification](https://quantset.dev/docs/data-quality)** · **[7 Buyside Agent Skills](https://github.com/quantset/skills)**
 
 ---
 
@@ -81,13 +81,13 @@ with qs.Client() as client:
 
 ---
 
-## Why Quants & AI Teams Switch Off `yfinance` & Legacy Feeds
+## Why Quants & AI Teams Build on QuantSet
 
-- **Zero `429 Too Many Requests` or cookie/crumb bans on AWS & GitHub Actions:** Deterministic REST contract with explicit `X-RateLimit-Remaining` and `Retry-After` headers.
 - **Every US Financial Figure Reconciles to SEC EDGAR XBRL:** Carries `form` (`10-K`/`10-Q`), SEC `accession`, public filing date (`available_at` for point-in-time backtests), and direct `sec.gov` highlight citations.
 - **True Discrete Quarters (Never YTD 10-Q Cash-Flow Traps):** Automatically separates Q2/Q3 year-to-date cash flows into true discrete 3-month quarters (`period_basis: "discrete_quarter"`).
 - **3-Way Evidence-Checked `adj_close` & Zero Fake Zeros:** Splits and dividends are cross-checked against actual price gaps. Unreported line items return `None` (`null`)—never silently coerced to `0`.
-- **1-Line Drop-In FMP Migration:** Moving off Financial Modeling Prep? Swap the base URL and keep your existing `/stable/` or `/v3/` paths and camelCase field names unchanged.
+- **Built-in Quant Primitives:** Total-return series (dividends reinvested), peak-to-trough drawdowns, multi-asset USD correlation matrices, point-in-time historical P/E, and S&P 500 benchmark alpha out of the box.
+- **Deterministic Rate & Snapshot Headers:** Explicit `X-RateLimit-Remaining`, `Retry-After`, and `X-Warehouse-Snapshot-Id` headers for reliable production and CI/CD pipelines.
 
 ---
 
@@ -120,7 +120,6 @@ with qs.Client() as client:
 - **ETF Holdings (4,899 Funds) & U.S. Treasury Yield Curve API:** [https://quantset.dev/docs/guides/etf-holdings-treasury-yield-api](https://quantset.dev/docs/guides/etf-holdings-treasury-yield-api)
 - **Adjusted Close, Splits & Dividends Verification:** [https://quantset.dev/docs/guides/adjusted-close-splits-api](https://quantset.dev/docs/guides/adjusted-close-splits-api)
 - **Global Stock Data API (67 Countries):** [https://quantset.dev/docs/global-markets](https://quantset.dev/docs/global-markets)
-- **Switch from `yfinance` / Yahoo Finance:** [https://quantset.dev/docs/switch/yfinance](https://quantset.dev/docs/switch/yfinance)
-- **Switch from Financial Modeling Prep (FMP):** [https://quantset.dev/docs/switch/fmp](https://quantset.dev/docs/switch/fmp)
+- **Data Verification & Provenance Methodology:** [https://quantset.dev/docs/data-quality](https://quantset.dev/docs/data-quality)
 - **7 Buyside Skills for Claude Code & Cursor:** [https://github.com/quantset/skills](https://github.com/quantset/skills)
 - **Full LLM Contract (`llms-full.txt`):** [https://api.quantset.dev/llms-full.txt](https://api.quantset.dev/llms-full.txt)
