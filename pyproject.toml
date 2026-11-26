@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "quantset"
-version = "0.1.6"
-description = "Put the global stock market inside your agents and code (https://quantset.dev) — Financial statements for 36,000+ companies, 127M+ facts from SEC filings back to 2000, 4,899 ETFs you can look through, consensus estimates, 40-factor screening, and prices across 67 countries."
+version = "0.1.7"
+description = "Free to try (mw_demo + 250 free credits). 90,000+ symbols & 52,000+ stocks across 67 countries, 734 crypto pairs, 42 FX currencies, 36,000+ companies with financial statements, 127M+ SEC filing facts, 4,899 ETFs you can look through, consensus estimates & 40-factor screening."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
