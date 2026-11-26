@@ -1,30 +1,14 @@
-# QuantSet — The Institutional Python SDK for Global Stocks, SEC EDGAR XBRL, 4,899 ETFs, Estimates & Macro
+# QuantSet — Build AI Hedge Funds, Autonomous Trading Agents & Quant Backtests in Python
 
-**Stop stitching together broken `yfinance` scrapers, `429 Too Many Requests` IP bans, YTD 10-Q cash-flow traps, and overpriced legacy data feeds.**
+**Power your AI hedge fund, autonomous equity research agents, systematic backtesters, and multi-asset trading platforms with institutional market data—without broken `yfinance` scrapers, `429` IP bans, or $24,000/yr terminal contracts.**
 
-**[QuantSet](https://quantset.dev)** gives Python quants, backtests, and AI agents **90,000+ global listings across 67 countries** (US daily OHLCV back to **1962**, S&P 500 back to **1927**), **127M+ reconciled SEC EDGAR XBRL facts (`10-K`, discrete quarterly `10-Q`, `Form 13F`, `Form 4` w/ Rule 10b5-1 flags, segments & debt walls)**, **4,899 ETF look-through holdings (`175k+` N-PORT rows)**, **Wall Street consensus estimates**, a **40+ factor point-in-time stock screener**, **734 crypto pairs**, **42 ECB FX currencies**, **hourly & 5-minute intraday bars**, **multi-asset correlation & drawdown analytics**, and **live U.S. Treasury/TIPS/FRED macroeconomic curves**—all behind one fast, typed Python client with `.to_df()` Pandas/Polars support and built-in credit-budget controls.
+**[QuantSet](https://quantset.dev)** gives Python quants, AI agent builders, and trading systems **90,000+ global stocks across 67 countries** (64 years of survivorship-checked US daily OHLCV back to **1962**; S&P 500 to **1927**), **127M+ reconciled SEC EDGAR XBRL facts (`10-K`, discrete quarterly `10-Q`, `Form 13F`, `Form 4` w/ Rule 10b5-1 insider flags, segments & debt walls)**, **4,899 ETF look-through holdings (`175k+` N-PORT constituents)**, **Wall Street consensus estimates & price targets**, a **40+ factor point-in-time stock screener**, **734 crypto pairs**, **42 FX currencies**, **hourly & 5-minute intraday bars**, and **live U.S. Treasury / TIPS / FRED macroeconomic curves**—all in one fast, typed Python SDK with `.to_df()` Pandas & Polars support.
 
-Zero signup required to try: every install works **immediately out of the box** on benchmark US, London, Tokyo, India, ETF, index, macro, and crypto symbols (`mw_demo`).
+Zero signup required to try: works **immediately out of the box** on benchmark US, London, Tokyo, India, ETF, index, macro, and crypto symbols (`mw_demo`).
 
-**[Live Playground](https://quantset.dev/docs/api)** · **[60-Second Quickstart](https://quantset.dev/docs/quickstart)** · **[vs. yfinance](https://quantset.dev/docs/switch/yfinance)** · **[1-Line FMP Migration](https://quantset.dev/docs/switch/fmp)** · **[Claude & Cursor MCP](https://quantset.dev/docs/agents)**
+**[Live Playground](https://quantset.dev/docs/api)** · **[60-Second Quickstart](https://quantset.dev/docs/quickstart)** · **[vs. yfinance](https://quantset.dev/docs/switch/yfinance)** · **[1-Line FMP Migration](https://quantset.dev/docs/switch/fmp)** · **[7 Buyside Agent Skills](https://github.com/quantset/skills)**
 
 ---
-
-## Credit estimates and receipts
-
-```python
-from quantset import Client
-
-with Client(max_credits_per_request=10, workflow_id="daily-research") as client:
-    planned = {"ticker": "NVDA", "limit": 251}
-    quote = client.estimate_credit_cost("GET", "/prices", params=planned)
-    read = client.get_with_receipt("prices", max_credits=quote["maximum_credits"], **planned)
-    print(read.receipt.credit_cost, read.receipt.credits_remaining)
-    history = client.price_history("NVDA", limit=250, max_pages=5, credit_budget=5)
-```
-
-`rate_card()` and `estimate_credit_cost()` are free. The price ceiling is enforced on the server. A budgeted paginated read sends the remaining budget on each call and leaves `next_cursor` when stopped early. Use `page_receipts` to reconcile combined history pages and `QuantsetError.receipt` to inspect a refused request.
-
 
 ## Install & Run in 15 Seconds (No API Key Needed to Start)
 
@@ -35,72 +19,100 @@ pip install "quantset[pandas]"   # or: pip install "quantset[polars]" / pip inst
 ```python
 import quantset as qs
 
-# Five daily bars in one price request
-df = qs.prices("NVDA", limit=5).to_df()
-
-# Batch live/daily quotes across US stocks, London, Tokyo & crypto in 1 request
+# 1. Batch quotes across New York, London, Tokyo & Crypto in one call
 quotes = qs.quotes(["NVDA", "AAPL", "global:SHEL.L", "global:1301.T", "crypto:BTCUSDT"]).to_df()
 
-# Wall Street forward EPS/revenue consensus + quarterly revenue/cash-flow fundamentals
+# 2. 64-year split & dividend verified daily OHLCV -> Pandas/Polars DataFrame
+prices = qs.prices("NVDA", limit=250).to_df()
+
+# 3. Wall Street forward EPS/Revenue consensus + discrete quarterly SEC 10-Q income statements
 est = qs.estimates("NVDA", metric="eps").to_df()
-inc = qs.income(["AAPL"], period="quarterly", limit_per_instrument=8).to_df()
+inc = qs.income(["NVDA", "AAPL"], period="quarterly", limit_per_instrument=8).to_df()
 ```
 
-Ready for the full **52,000+ symbol** universe and market-wide stock screening? Set `QUANTSET_API_KEY` (choose a prepaid pack or a monthly credit pool; consult the published rate card for batch and history costs). **[Get a full key →](https://quantset.dev/pricing)**
+Unlock all **90,000+ global symbols**, 64-year backtest histories, and full-market factor screening with a `$19` Starter Pack or `$39/mo` Developer plan at **[quantset.dev/pricing](https://quantset.dev/pricing)**.
 
 ---
 
-## Why Quants & Builders Move Off `yfinance` & Fragmented APIs
+## What You Can Build With QuantSet
 
-- **Zero `429 Too Many Requests` or cookie/crumb bans on AWS & GitHub Actions:** Clean REST contract with explicit `X-RateLimit-Remaining` and `Retry-After` headers.
-- **Built-in quant primitives (not just raw bars):** Total-return series (dividends reinvested), peak-to-trough drawdowns, multi-asset USD correlation matrices, point-in-time historical P/E, and S&P 500 benchmark alpha out of the box.
-- **40+ factor institutional screener:** Filter 14,000+ US listings by `ROIC`, `EV/EBITDA`, `EV/FCF`, `FFO` (for REITs), `SMA-50/200`, dividend-increase streaks, and net buyback share-count shrinkage.
-- **Reverse ETF look-through (`4,899` funds):** See every stock inside an ETF *or* reverse-query which ETFs hold a stock and at what weight (`etf-exposures`).
-- **Evidence-checked `adj_close` & zero fake zeros:** Splits and dividends are cross-checked against actual price gaps. Unverified or missing values return `None` (`null`)—never silently coerced to `0`.
-- **1-line drop-in FMP compatibility:** Migrating an existing Financial Modeling Prep codebase? Swap the base URL and keep your `/stable/` or `/v3/` paths unchanged.
-
----
-
-## Everything Under One Client
-
-Pass a catalog ticker such as `NVDA` or `7203.T`. Use canonical IDs such as `global:SHEL.L`, `crypto:BTCUSDT` or `index:SPX` to select an exact listing. Ambiguous tickers return canonical candidates.
-
-| What you're building | Built-in methods (`qs.*` & `client.*`) |
-| --- | --- |
-| **Prices, Intraday & Live Sessions** | `instruments`, `quotes`, `prices`, `intraday`, `snapshot`, `get("market-session", ticker="NVDA")` |
-| **40-Factor Stock Screener & Peers** | `screener`, `fundamentals`, `get("peers", ticker="NVDA")` |
-| **Quant Returns, Alpha & Correlations** | `get("total-return", ticker="NVDA")`, `get("drawdowns", ticker="NVDA")`, `get("analytics/correlations", ...)` |
-| **Wall Street Estimates & Calendars** | `estimates`, `earnings`, `get("analyst-ratings", ticker="NVDA")`, `get("calendar/earnings")` |
-| **ETFs, Splits, Dividends & Buybacks** | `etf_holdings`, `get("etf-exposures", ticker="NVDA")`, `corporate_actions` |
-| **Macro, Yield Curves (TIPS/2s10s) & FX** | `treasury_yields`, `macro_series`, `macro`, `fx` |
-| **Deep Financials, Segments & Insiders** | `income`, `balance_sheet`, `cash_flow`, `sec_facts`, `get("segments", ticker="NVDA")`, `get("insider-activity", ticker="NVDA")` |
+### 1. Autonomous AI Hedge Funds & Multi-Agent Valuation Desks
+Feed LangGraph, CrewAI, AutoGen, or custom Claude/OpenAI agents clean, hallucination-free fundamental context, Wall Street consensus bars, and SEC filing citations:
 
 ```python
 with qs.Client() as client:
-    # Multi-asset USD correlation & volatility matrix
-    corr = client.get("analytics/correlations", tickers=["NVDA", "AAPL", "crypto:BTCUSDT"])
+    # One-call AI Agent Context Pack: snapshot multiples, 4Y financials, top 13F hedge-fund holders, peers & news
+    context = client.get("context", ticker="us:NVDA")
 
-    # U.S. Treasury curve (1M–30Y + 2s10s spread + TIPS real yields) & 42 ECB FX rates
-    curve = client.treasury_yields(limit=5)
-    fx = client.fx("EUR,GBP,JPY", latest_only=True)
-
-    # Snapshot-pinned factor screen: high-ROIC net share-cannibals (full key)
-    for page in client.paginate("screener", max_pages=3, min_roic=20, max_share_count_change_1y=-2, limit=100):
-        print(page.snapshot_id, len(page.data))
+    # Audit C-suite Form 4 open-market insider buying vs. pre-scheduled Rule 10b5-1 sales + 13F whales
+    insiders = client.get("sec/insider-transactions", ticker="us:NVDA", limit=50)
+    whales = client.get("institutional-ownership", ticker="us:NVDA", limit=25)
 ```
 
-## Pagination and errors
+### 2. Zero-Lookahead Point-in-Time Factor Screening & Backtesting
+Screen across 40+ valuation, quality, momentum, and shareholder-yield factors (`ROIC`, `EV/FCF`, `EV/EBITDA`, `FFO`, `SMA-200`, net buyback share shrinkage) pinned to an exact historical `as_of` date so your backtest never suffers from lookahead bias:
 
-`prices()` reads one page. To assemble ascending history within a request budget, call
-`price_history("NVDA", start="2024-01-01", limit=500, max_pages=4)`.
-If the budget ends before the data, the result retains `next_cursor` and `snapshot_id`.
+```python
+with qs.Client() as client:
+    # Find high-ROIC compounders actively cannibalizing their own share count
+    winners = client.screener(
+        min_roic=20,
+        max_ev_to_fcf=25,
+        max_share_count_change_1y=-2,
+        limit=50,
+    ).to_df()
 
-- Multi-page reads stay pinned to `snapshot_id` so nightly pipeline updates never corrupt a cross-sectional scan mid-loop.
-- HTTP errors raise `qs.QuantsetError` (subclass of `httpx.HTTPStatusError`) with `exc.code`, `exc.detail`, `exc.field`, `exc.candidates` and `exc.retry_after`. For `snapshot_changed`, discard the partial result and restart at page one.
+    # Pull dividend-reinvested total return, max drawdowns & S&P 500 benchmark alpha
+    tr = client.get("total-return", ticker="us:AAPL", limit=250)
+    dd = client.get("drawdowns", ticker="us:AAPL", limit=250)
+```
+
+### 3. Multi-Asset Portfolio Risk & 4,899-ETF Look-Through Engines
+Unpack any of 4,899 ETFs down to their exact Form N-PORT underlying stock weights—or flip it around to see every ETF holding a specific stock—plus true USD correlation matrices:
+
+```python
+with qs.Client() as client:
+    # Which ETFs have the highest portfolio weight in NVDA right now?
+    etf_crowding = client.get("etf-exposures", ticker="us:NVDA", limit=25).to_df()
+
+    # Cross-asset USD correlation & volatility matrix across US equities, global stocks & crypto
+    corr = client.get("analytics/correlations", tickers=["us:NVDA", "global:SHEL.L", "crypto:BTCUSDT"])
+```
+
+---
+
+## Why Quants & AI Teams Switch Off `yfinance` & Legacy Feeds
+
+- **Zero `429 Too Many Requests` or cookie/crumb bans on AWS & GitHub Actions:** Deterministic REST contract with explicit `X-RateLimit-Remaining` and `Retry-After` headers.
+- **Every US Financial Figure Reconciles to SEC EDGAR XBRL:** Carries `form` (`10-K`/`10-Q`), SEC `accession`, public filing date (`available_at` for point-in-time backtests), and direct `sec.gov` highlight citations.
+- **True Discrete Quarters (Never YTD 10-Q Cash-Flow Traps):** Automatically separates Q2/Q3 year-to-date cash flows into true discrete 3-month quarters (`period_basis: "discrete_quarter"`).
+- **3-Way Evidence-Checked `adj_close` & Zero Fake Zeros:** Splits and dividends are cross-checked against actual price gaps. Unreported line items return `None` (`null`)—never silently coerced to `0`.
+- **1-Line Drop-In FMP Migration:** Moving off Financial Modeling Prep? Swap the base URL and keep your existing `/stable/` or `/v3/` paths and camelCase field names unchanged.
+
+---
+
+## Full Method Reference (`qs.*` & `client.*`)
+
+| Domain | Built-in SDK Methods |
+| --- | --- |
+| **Global Quotes, 64Y History & Intraday** | `instruments`, `quotes`, `prices`, `price_history`, `intraday`, `snapshot`, `get("market-session", ticker="NVDA")` |
+| **40-Factor Stock Screener & Peer Comps** | `screener`, `fundamentals`, `get("peers", ticker="NVDA")`, `get("context", ticker="NVDA")` |
+| **Quant Returns, Alpha & Correlations** | `get("total-return", ticker="NVDA")`, `get("drawdowns", ticker="NVDA")`, `get("analytics/correlations", ...)` |
+| **Wall Street Consensus, Targets & Earnings** | `estimates`, `earnings`, `get("analyst-consensus", ticker="NVDA")`, `get("analyst-ratings", ticker="NVDA")`, `get("calendar/earnings")` |
+| **4,899 ETFs, Splits, Dividends & Buybacks** | `etf_holdings`, `get("etf-exposures", ticker="NVDA")`, `corporate_actions` |
+| **Macro, Treasury/TIPS Curves & 42 FX Pairs** | `treasury_yields`, `macro_series`, `macro`, `fx` |
+| **SEC XBRL Statements, Segments & Insiders** | `income`, `balance_sheet`, `cash_flow`, `sec_facts`, `get("segments", ticker="NVDA")`, `get("debt-maturities", ticker="NVDA")`, `get("insider-activity", ticker="NVDA")`, `get("institutional-ownership", ticker="NVDA")` |
+
+---
+
+## Snapshot-Pinned Pagination & Error Handling
+
+- `price_history("NVDA", start="2020-01-01", limit=500, max_pages=10)` automatically paginates and returns oldest-first ascending bars pinned to one immutable `snapshot_id`.
+- HTTP errors raise `qs.QuantsetError` (subclass of `httpx.HTTPStatusError`) with `exc.code`, `exc.detail`, `exc.field`, `exc.candidates`, and `exc.retry_after`.
 
 ## Links
 
-- **Website & Pricing:** [quantset.dev](https://quantset.dev)
+- **Website & API Keys:** [quantset.dev](https://quantset.dev)
 - **Interactive API Reference:** [quantset.dev/docs/api](https://quantset.dev/docs/api)
-- **Guides & Migration Playbooks:** [quantset.dev/docs/guides](https://quantset.dev/docs/guides)
-- **Full LLM contract:** [api.quantset.dev/llms-full.txt](https://api.quantset.dev/llms-full.txt)
+- **7 Buyside Skills for Claude Code & Cursor:** [github.com/quantset/skills](https://github.com/quantset/skills)
+- **Full LLM Contract (`llms-full.txt`):** [api.quantset.dev/llms-full.txt](https://api.quantset.dev/llms-full.txt)
