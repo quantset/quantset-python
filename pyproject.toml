@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "quantset"
-version = "0.1.3"
-description = "QuantSet (https://quantset.dev) — Institutional market data API for AI hedge funds, autonomous trading agents & quant backtests in Python: 90,000+ global stocks (67 countries, 64yr history), reconciled SEC EDGAR XBRL financials (10-K, 10-Q, 13F, Form 4), 4,899 ETF look-throughs, Wall Street consensus estimates, 40-factor screener, crypto, FX & macro curves."
+version = "0.1.4"
+description = "Put the global stock market inside your agents and code (https://quantset.dev) — Financial statements for 36,000+ companies, 127M+ facts from SEC filings back to 2000, 4,899 ETFs you can look through, consensus estimates, 40-factor screening, and prices across 67 countries."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
