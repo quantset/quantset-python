@@ -9,6 +9,14 @@ from urllib.parse import quote, unquote, urlsplit
 
 import httpx
 
+try:
+    from importlib.metadata import version as _installed
+    __version__ = _installed("quantset")
+except Exception:  # running from a source tree that was never installed
+    __version__ = "0"
+# Sent with every request so QuantSet can tell which client and version made it.
+USER_AGENT = f"quantset-python/{__version__}"
+
 
 @dataclass(frozen=True)
 class CreditReceipt:
@@ -123,7 +131,7 @@ class Client:
         self.workflow_id = workflow_id
         self._http = httpx.Client(
             base_url=base_url.rstrip("/") + "/api/v1/",
-            headers={"X-API-Key": api_key or os.getenv("QUANTSET_API_KEY") or "mw_demo"},
+            headers={"X-API-Key": api_key or os.getenv("QUANTSET_API_KEY") or "mw_demo", "User-Agent": USER_AGENT},
             timeout=30,
         )
 

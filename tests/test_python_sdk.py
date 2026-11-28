@@ -136,6 +136,7 @@ def test_raw_shapes_csv_and_auth(qs, wire, monkeypatch):
             with pytest.raises(ValueError):
                 client.get(path)
     assert [r.headers["X-API-Key"] for r in requests] == ["env-key", "explicit", "explicit"]
+    assert all(r.headers["User-Agent"] == "quantset-python/" + qs.__version__ for r in requests)
 
 
 @pytest.mark.parametrize(

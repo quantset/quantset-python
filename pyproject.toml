@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "quantset"
-version = "0.1.8"
+version = "0.1.9"
 description = "Stock market data for Python and AI agents. 90,000+ symbols and 52,000+ stocks across 67 countries, 734 crypto pairs, 42 currencies, financials for 36,000+ companies, 127M+ SEC filing facts, 4,899 ETFs you can look through, analyst estimates and a 40-factor screener. pandas and polars ready. 250 free credits on signup, no card."
 readme = "README.md"
 license = {text = "MIT"}
