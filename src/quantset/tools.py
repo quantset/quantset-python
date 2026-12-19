@@ -1,15 +1,34 @@
-"""Framework-ready AI agent toolkits for LangChain / LangGraph, PydanticAI, CrewAI, AutoGen, and OpenAI / Anthropic tool-calling."""
+"""Typed agent functions and matching JSON tool schemas for QuantSet."""
 
 from __future__ import annotations
 
+import inspect
 import json
-from typing import Any, Callable
+from dataclasses import asdict
+from functools import wraps
+from typing import Any, Callable, Literal, get_args, get_origin, get_type_hints
 
-from . import Client
+from . import BudgetError, Client, QuantsetError, Result
 
 
 def _dump(payload: Any) -> str:
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+
+def _agent(fn):
+    @wraps(fn)
+    def execute(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except QuantsetError as exc:
+            # A framework often keeps only str(exc). Preserve actionable fields.
+            return _dump({"error": exc.to_dict()})
+        except BudgetError as exc:
+            return _dump({"error": {"code": "client_budget", "detail": str(exc)}})
+        except ValueError as exc:
+            return _dump({"error": {"code": "invalid_parameter", "detail": str(exc)}})
+
+    return execute
 
 
 def build_agent_functions(
@@ -17,58 +36,100 @@ def build_agent_functions(
     *,
     base_url: str = "https://api.quantset.dev",
     workflow_id: str | None = "agent-toolkit",
+    credit_budget: int | None = None,
+    include_metadata: bool = False,
+    client: Client | None = None,
 ) -> list[Callable[..., str]]:
-    """Return 8 typed, docstring-documented Python tool functions compatible with PydanticAI, AutoGen, OpenAI Agents SDK, LangChain, and CrewAI."""
-    client = Client(api_key=api_key, base_url=base_url, workflow_id=workflow_id)
+    """Create tools with one shared budget. Pass a Client to own its lifetime and settings."""
+    if client is not None and (api_key is not None or credit_budget is not None):
+        raise ValueError("Configure the API key and budget on the supplied client")
+    api = client or Client(
+        api_key=api_key, base_url=base_url, workflow_id=workflow_id, credit_budget=credit_budget
+    )
+
+    def result(page: Result):
+        return asdict(page) if include_metadata else page.data
+
+    def quantset_list_instruments(q: str, exchange: str | None = None, limit: int = 20) -> str:
+        """Find a ticker, name or ISIN. Match exchange and currency, then reuse the instrument_id. Ask when unclear."""
+        return _dump(result(api.instruments(q=q, exchange=exchange, limit=limit)))
 
     def quantset_quotes(tickers: list[str]) -> str:
-        """Fetch latest prices, 1-day change %, market cap (USD billions), trailing P/E, and native currency for up to 100 US, 67-country global, or crypto symbols (e.g. ['us:NVDA', 'global:SHEL.L', 'crypto:BTCUSDT'])."""
-        return _dump(client.quotes(tickers).data)
+        """Read dated closing prices and currencies for up to 100 listings. Use canonical IDs when possible."""
+        return _dump(result(api.quotes(tickers)))
 
-    def quantset_price_history(ticker: str, start: str | None = None, end: str | None = None, limit: int = 90) -> str:
-        """Fetch daily OHLCV bars plus 3-way evidence-verified split and cash-dividend adjusted closes (`adj_close`) for any US, global, index, or crypto listing."""
-        return _dump(client.prices(ticker, start=start, end=end, limit=limit).data)
+    def quantset_price_history(
+        ticker: str,
+        start: str | None = None,
+        end: str | None = None,
+        limit: int | None = None,
+        period: str | None = None,
+    ) -> str:
+        """Read daily price bars. Supply a start date or a period such as 1y. Dates are inclusive."""
+        return _dump(
+            result(
+                api.prices(
+                    ticker,
+                    start=start,
+                    end=end,
+                    period=period,
+                    limit=90 if limit is None and period is None else limit,
+                )
+            )
+        )
 
     def quantset_company_context(ticker: str) -> str:
-        """Fetch a token-budgeted 1-call research bundle for a company: identity, valuation multiples, 4-year financial highlights, top Form 13F institutional holders, peers, and recent news."""
-        return _dump(client.get("context", ticker=ticker))
+        """Read a company summary with valuation, financial highlights, holders, peers and recent news."""
+        return _dump(asdict(api.context(ticker)))
 
     def quantset_financial_statements(
         tickers: list[str],
-        kind: str = "income",
-        period: str = "annual",
+        kind: Literal["income", "balance_sheet", "cash_flow"] = "income",
+        period: Literal["annual", "quarterly"] = "annual",
         limit_per_instrument: int = 5,
         as_of: str | None = None,
     ) -> str:
-        """Fetch standardized `income`, `balance_sheet`, or discrete quarterly `cash_flow` statements across 36,000+ companies (with SEC XBRL filing `form`, `accession`, and point-in-time `available_at` dates)."""
-        if kind == "balance_sheet":
-            res = client.balance_sheet(tickers, period=period, limit_per_instrument=limit_per_instrument, as_of=as_of)  # type: ignore[arg-type]
-        elif kind == "cash_flow":
-            res = client.cash_flow(tickers, period=period, limit_per_instrument=limit_per_instrument, as_of=as_of)  # type: ignore[arg-type]
-        else:
-            res = client.income(tickers, period=period, limit_per_instrument=limit_per_instrument, as_of=as_of)  # type: ignore[arg-type]
-        return _dump(res.data)
+        """Read financial statements with filing availability dates. Use as_of for point-in-time reads."""
+        return _dump(
+            result(
+                api.statements(
+                    kind, tickers, period=period, as_of=as_of, limit_per_instrument=limit_per_instrument
+                )
+            )
+        )
 
-    def quantset_estimates_and_earnings(ticker: str, metric: str = "eps") -> str:
-        """Fetch forward Wall Street consensus `eps` or `revenue` estimates (mean, high, low, analyst count) and historical earnings surprises for a stock."""
-        est = client.estimates(ticker, metric=metric).data  # type: ignore[arg-type]
-        earn = client.earnings(ticker, limit=8).data
-        return _dump({"estimates": est[:8], "earnings_surprises": earn})
+    def quantset_estimates_and_earnings(ticker: str, metric: Literal["eps", "revenue"] = "eps") -> str:
+        """Read consensus estimates and earnings surprises in two requests."""
+        est = api.estimates(ticker, metric=metric, limit=8)
+        earn = api.earnings(ticker, limit=8)
+        return _dump({"estimates": result(est), "earnings_surprises": result(earn)})
 
     def quantset_etf_lookthrough(ticker: str, reverse_exposure: bool = False, limit: int = 30) -> str:
-        """Unpack an ETF's Form N-PORT constituent holdings (`reverse_exposure=False`, e.g. 'us:IVV') OR find every ETF holding a stock ordered by portfolio weight (`reverse_exposure=True`, e.g. 'us:NVDA') across 4,899 funds."""
-        if reverse_exposure:
-            return _dump(client.get("etf-exposures", ticker=ticker, limit=limit).data)
-        return _dump(client.etf_holdings(ticker, limit=limit).data)
+        """Read reported fund holdings or use reverse_exposure to find ETFs holding a stock."""
+        read = api.etf_exposures if reverse_exposure else api.etf_holdings
+        return _dump(result(read(ticker, limit=limit)))
 
-    def quantset_sec_ownership_and_segments(ticker: str, view: str = "segments", limit: int = 25) -> str:
-        """Read SEC footnote `segments` (product/geographic revenue), `insider-activity` (Form 4 buys/sells), `institutional-ownership` (Form 13F whales), or `debt-maturities` for an issuer."""
-        allowed = {"segments", "insider-activity", "institutional-ownership", "debt-maturities"}
-        route = view if view in allowed else "segments"
-        return _dump(client.get(route, ticker=ticker, limit=limit).data)
+    def quantset_sec_ownership_and_segments(
+        ticker: str,
+        view: Literal[
+            "segments", "insider-activity", "institutional-ownership", "debt-maturities"
+        ] = "segments",
+        limit: int = 25,
+    ) -> str:
+        """Read revenue segments, aggregate insider activity, institutional ownership or debt maturities."""
+        if view == "insider-activity":
+            return _dump(result(api.insider_activity(ticker)))
+        readers = {
+            "segments": api.segments,
+            "institutional-ownership": api.institutional_ownership,
+            "debt-maturities": api.debt_maturities,
+        }
+        if view not in readers:
+            raise ValueError("Unsupported ownership or segments view")
+        return _dump(result(readers[view](ticker, limit=limit)))
 
     def quantset_screen_stocks(
-        namespace: str = "us",
+        namespace: Literal["us", "global"] = "us",
         country: str | None = None,
         sector: str | None = None,
         min_market_cap_b: float | None = None,
@@ -79,31 +140,37 @@ def build_agent_functions(
         as_of: str | None = None,
         limit: int = 25,
     ) -> str:
-        """Screen 52,000+ US or 67-country global stocks by market cap, ROIC %, EV/FCF, P/E, net buyback share shrinkage (`max_share_count_change_1y`), sector, and optional point-in-time `as_of` date."""
+        """Screen US or global stocks by market cap, sector, profitability, valuation and share count change."""
         return _dump(
-            client.screener(
-                namespace=namespace,
-                country=country,
-                sector=sector,
-                min_market_cap_b=min_market_cap_b,
-                min_roic=min_roic,
-                max_ev_to_fcf=max_ev_to_fcf,
-                max_pe_ttm=max_pe_ttm,
-                max_share_count_change_1y=max_share_count_change_1y,
-                as_of=as_of,
-                limit=limit,
-            ).data
+            result(
+                api.screener(
+                    namespace=namespace,
+                    country=country,
+                    sector=sector,
+                    min_market_cap_b=min_market_cap_b,
+                    min_roic=min_roic,
+                    max_ev_to_fcf=max_ev_to_fcf,
+                    max_pe_ttm=max_pe_ttm,
+                    max_share_count_change_1y=max_share_count_change_1y,
+                    as_of=as_of,
+                    limit=limit,
+                )
+            )
         )
 
     return [
-        quantset_quotes,
-        quantset_price_history,
-        quantset_company_context,
-        quantset_financial_statements,
-        quantset_estimates_and_earnings,
-        quantset_etf_lookthrough,
-        quantset_sec_ownership_and_segments,
-        quantset_screen_stocks,
+        _agent(fn)
+        for fn in (
+            quantset_quotes,
+            quantset_price_history,
+            quantset_company_context,
+            quantset_financial_statements,
+            quantset_estimates_and_earnings,
+            quantset_etf_lookthrough,
+            quantset_sec_ownership_and_segments,
+            quantset_screen_stocks,
+            quantset_list_instruments,
+        )
     ]
 
 
@@ -111,11 +178,19 @@ def langchain_tools(
     api_key: str | None = None,
     *,
     base_url: str = "https://api.quantset.dev",
+    credit_budget: int | None = None,
+    include_metadata: bool = False,
 ) -> list[Any]:
-    """Return LangChain / LangGraph `StructuredTool` instances (`pip install 'quantset[langchain]'`)."""
+    """Return LangChain / LangGraph StructuredTool instances."""
     from langchain_core.tools import StructuredTool
 
-    fns = build_agent_functions(api_key=api_key, base_url=base_url, workflow_id="langchain")
+    fns = build_agent_functions(
+        api_key,
+        base_url=base_url,
+        workflow_id="langchain",
+        credit_budget=credit_budget,
+        include_metadata=include_metadata,
+    )
     return [StructuredTool.from_function(fn) for fn in fns]
 
 
@@ -123,66 +198,58 @@ def crewai_tools(
     api_key: str | None = None,
     *,
     base_url: str = "https://api.quantset.dev",
+    credit_budget: int | None = None,
+    include_metadata: bool = False,
 ) -> list[Any]:
-    """Return CrewAI `Tool` instances (`pip install 'quantset[crewai]'`)."""
+    """Return CrewAI tool instances."""
     from crewai.tools import tool as crew_tool
 
-    fns = build_agent_functions(api_key=api_key, base_url=base_url, workflow_id="crewai")
+    fns = build_agent_functions(
+        api_key,
+        base_url=base_url,
+        workflow_id="crewai",
+        credit_budget=credit_budget,
+        include_metadata=include_metadata,
+    )
     return [crew_tool(fn.__name__)(fn) for fn in fns]
 
 
+def _schema(kind) -> dict[str, Any]:
+    if get_origin(kind) is Literal:
+        return {"type": "string", "enum": list(get_args(kind))}
+    if get_origin(kind) is list:
+        return {"type": "array", "items": _schema(get_args(kind)[0])}
+    if type(None) in get_args(kind):
+        return _schema(next(t for t in get_args(kind) if t is not type(None)))
+    return {"type": {str: "string", int: "integer", float: "number", bool: "boolean"}[kind]}
+
+
 def openai_tool_schemas() -> list[dict[str, Any]]:
-    """Zero-dependency OpenAI Chat Completions / Responses API JSON tool definitions."""
-    return [
-        {
-            "type": "function",
-            "function": {
-                "name": "quantset_quotes",
-                "description": "Fetch latest prices, 1-day change %, USD market cap, P/E, and native currency for up to 100 US, 67-country global, or crypto symbols.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {"tickers": {"type": "array", "items": {"type": "string"}}},
-                    "required": ["tickers"],
-                },
-            },
-        },
-        {
-            "type": "function",
-            "function": {
-                "name": "quantset_financial_statements",
-                "description": "Fetch standardized income, balance_sheet, or discrete quarterly cash_flow statements across 36,000+ companies.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "tickers": {"type": "array", "items": {"type": "string"}},
-                        "kind": {"type": "string", "enum": ["income", "balance_sheet", "cash_flow"]},
-                        "period": {"type": "string", "enum": ["annual", "quarterly"]},
-                        "limit_per_instrument": {"type": "integer", "default": 5},
-                        "as_of": {"type": "string", "description": "Optional YYYY-MM-DD point-in-time date"},
+    """Generate a schema for each real callable, with the same names and defaults."""
+    tools = []
+    with Client() as client:
+        for fn in build_agent_functions(client=client):
+            hints = get_type_hints(fn)
+            props, required = {}, []
+            for key, param in inspect.signature(fn).parameters.items():
+                props[key] = _schema(hints[key])
+                if param.default is inspect.Parameter.empty:
+                    required.append(key)
+                elif param.default is not None:
+                    props[key]["default"] = param.default
+            tools.append(
+                {
+                    "type": "function",
+                    "function": {
+                        "name": fn.__name__,
+                        "description": fn.__doc__,
+                        "parameters": {
+                            "type": "object",
+                            "properties": props,
+                            "required": required,
+                            "additionalProperties": False,
+                        },
                     },
-                    "required": ["tickers"],
-                },
-            },
-        },
-        {
-            "type": "function",
-            "function": {
-                "name": "quantset_screen_stocks",
-                "description": "Screen 52,000+ US or 67-country global stocks by market cap, ROIC %, EV/FCF, P/E, and net share buybacks.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "namespace": {"type": "string", "enum": ["us", "global"], "default": "us"},
-                        "country": {"type": "string"},
-                        "sector": {"type": "string"},
-                        "min_market_cap_b": {"type": "number"},
-                        "min_roic": {"type": "number"},
-                        "max_ev_to_fcf": {"type": "number"},
-                        "max_pe_ttm": {"type": "number"},
-                        "max_share_count_change_1y": {"type": "number"},
-                        "limit": {"type": "integer", "default": 25},
-                    },
-                },
-            },
-        },
-    ]
+                }
+            )
+    return tools

@@ -145,7 +145,13 @@ def test_raw_shapes_csv_and_auth(qs, wire, monkeypatch):
         (403, {"detail": "Requires the Pro plan"}, None),
         (429, {"detail": "Monthly request allowance exhausted"}, "12"),
         (422, {"code": "ambiguous_instrument", "detail": "Choose a candidate", "field": "ticker",
-               "candidates": ["us:BTC", "crypto:BTCUSDT"]}, None),
+               "candidates": ["us:BTC", "crypto:BTCUSDT"],
+               "candidate_details": [
+                   {"instrument_id": "us:BTC", "name": "BTC fund", "asset_type": "etf",
+                    "exchange": "NYSE ARCA", "quote_currency": "USD", "latest_price_date": None},
+                   {"instrument_id": "crypto:BTCUSDT", "name": "BTC/USDT", "asset_type": "crypto_pair",
+                    "exchange": "Binance", "quote_currency": "USDT", "latest_price_date": "2026-11-13"},
+               ]}, None),
     ],
 )
 def test_http_errors_retain_detail_and_retry_after(qs, wire, status, body, retry):
@@ -160,6 +166,7 @@ def test_http_errors_retain_detail_and_retry_after(qs, wire, status, body, retry
     assert error.value.code == body.get("code")
     assert error.value.field == body.get("field")
     assert error.value.candidates == body.get("candidates")
+    assert error.value.candidate_details == body.get("candidate_details")
     if retry:
         assert "Retry-After: 12" in str(error.value)
 
