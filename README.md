@@ -1,8 +1,29 @@
 # QuantSet for Python
 
-Research stocks, funds, indexes and crypto from Python 3.10+. Resolve a ticker or ISIN once and reuse the listing across prices, financial statements, filings and ownership. Every data page includes its snapshot, provenance and credit receipt.
+[![Open Point-in-Time Backtest in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/quantset/quantset-python/blob/main/examples/point_in_time_sec_xbrl_backtest.ipynb)
+[![Stooq Migration Colab](https://img.shields.io/badge/Colab-Stooq%20Migration-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/quantset/quantset-python/blob/main/examples/stooq_to_quantset_pandas_migration.ipynb)
+[![Install MCP in VS Code](https://img.shields.io/badge/VS%20Code-Install%20MCP-0098FF?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522quantset%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fapi.quantset.dev%252Fmcp%2522%257D)
 
-[API reference](https://quantset.dev/docs/api) · [Sample listings](https://quantset.dev/docs/quickstart) · [Pricing](https://quantset.dev/pricing) · [Data quality](https://quantset.dev/docs/data-quality)
+Python 3.10+ SDK for survivorship-bias-free US & 67-country daily stock prices (1962–present, including [delisted US tickers](https://quantset.dev/datasets/delisted-us-stocks) and [European UCITS ETF ISINs](https://quantset.dev/datasets/global-equities-isin)), [point-in-time `as_of` SEC EDGAR XBRL financial statements](https://quantset.dev/datasets/point-in-time-sec-xbrl), [Form 13F & Form 4 ownership](https://quantset.dev/datasets/sec-13f-form-4), [4,899 Form N-PORT ETF holdings](https://quantset.dev/datasets/etf-holdings-nport), and agent toolkits (`langchain_tools`, `crewai_tools`, PydanticAI, plus the **Official Anthropic Claude Connector** at `https://api.quantset.dev/mcp`).
+
+[API reference](https://quantset.dev/docs/api) · [Datasets](https://quantset.dev/datasets) · [MCP server (25 tools)](https://quantset.dev/docs/mcp) · [Empirical data benchmark](https://quantset.dev/docs/data-benchmark) · [Point-in-time comparison](https://quantset.dev/compare/point-in-time-stock-apis) · [Stooq migration](https://quantset.dev/docs/switch/stooq)
+
+## Runnable Google Colab notebooks (zero signup, runs on `mw_demo`)
+
+| Notebook | What it demonstrates | Run in browser |
+| --- | --- | --- |
+| **Point-in-Time SEC XBRL (`as_of`)** | Querying quarterly income statements known as of a historical backtest date without look-ahead restatement leakage | [Open in Colab](https://colab.research.google.com/github/quantset/quantset-python/blob/main/examples/point_in_time_sec_xbrl_backtest.ipynb) |
+| **Stooq & `pandas-datareader` Migration** | Replacing broken `stooq.com` CSV downloads across US, Tokyo, London (`GBp` vs `GBP`), Mumbai, and `index:SPX` | [Open in Colab](https://colab.research.google.com/github/quantset/quantset-python/blob/main/examples/stooq_to_quantset_pandas_migration.ipynb) |
+| **SEC Form N-PORT ETF Look-Through** | Unpacking constituent weights across 4,899 US ETFs (`19.1M` N-PORT rows) | [Open in Colab](https://colab.research.google.com/github/quantset/quantset-python/blob/main/examples/etf_lookthrough_overlap_nport.ipynb) |
+
+## Empirical warehouse hygiene guarantees
+
+Audited across **127,822,655 SEC XBRL facts** and **10,111,543 Form 4 insider rows** ([full methodology & SQL methodology](https://quantset.dev/docs/data-benchmark)):
+
+- **True point-in-time (`as_of`) filing history:** `34.86%` of US 10-Q filers and `32.12%` of 10-K filers submit amended `10-Q/A` or `10-K/A` restatements. Passing `as_of="YYYY-MM-DD"` filters strictly by public SEC `available_at` date and returns exact `form` and `accession` provenance.
+- **Nulls stay `None`, never fake `0.0`:** Unreported XBRL concepts stay `None` in Python / `NaN` in pandas so ratios and screens never divide by fabricated zeros.
+- **Clean Form 4 insider signals:** `64.53%` of raw SEC Form 4 rows are grants (`Code A`), option exercises (`Code M`), or tax withholding (`Code F`), and only `8.95%` are open-market buys (`Code P`). Filter directly by `transaction_code` and Rule 10b5-1 flags.
+- **Explicit UK pence (`GBp`) vs pounds (`GBP`):** `63.64%` of London sterling listings quote in pence (`GBp`); every price bar and quote states `quote_currency` explicitly to prevent 100x valuation errors.
 
 ## First analysis
 
