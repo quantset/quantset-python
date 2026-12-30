@@ -136,8 +136,9 @@ class Listing:
     def _read(self, method: str, **params) -> Result:
         from . import Client
 
-        args = () if method == "sec_facts" else (self.instrument_id,)
-        if method == "sec_facts":
+        kw_only_ticker = method in {"sec_facts", "delistings"}
+        args = () if kw_only_ticker else (self.instrument_id,)
+        if kw_only_ticker:
             params["ticker"] = self.instrument_id
         if self._client is not None:
             return getattr(self._client, method)(*args, **params)
@@ -279,6 +280,12 @@ class Listing:
 
     def short_volume(self, **params) -> Result:
         return self._read("short_volume", **params)
+
+    def settled_short_interest(self, **params) -> Result:
+        return self._read("settled_short_interest", **params)
+
+    def delistings(self, **params) -> Result:
+        return self._read("delistings", **params)
 
     def analyst_ratings(self, **params) -> Result:
         return self._read("analyst_ratings", **params)

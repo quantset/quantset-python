@@ -620,6 +620,12 @@ class Client:
     def short_volume(self, ticker: str, **params) -> Result:
         return self.page("short-volume", ticker=ticker, **params)
 
+    def settled_short_interest(self, ticker: str, **params) -> Result:
+        return self.page("settled-short-interest", ticker=ticker, **params)
+
+    def delistings(self, **params) -> Result:
+        return self.page("delistings", **params)
+
     def analyst_ratings(self, ticker: str, **params) -> Result:
         return self.page("analyst-ratings", ticker=ticker, **params)
 
@@ -764,6 +770,8 @@ total_return = _shortcut(Client.total_return)
 context = _shortcut(Client.context)
 options = _shortcut(Client.options)
 short_volume = _shortcut(Client.short_volume)
+settled_short_interest = _shortcut(Client.settled_short_interest)
+delistings = _shortcut(Client.delistings)
 analyst_ratings = _shortcut(Client.analyst_ratings)
 filings = _shortcut(Client.filings)
 drawdowns = _shortcut(Client.drawdowns)

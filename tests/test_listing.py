@@ -88,6 +88,23 @@ def test_isin_never_guesses_across_listings_or_price_coverage(qs, wire):
         qs.etf(isin, exchange="LSE", currency="EUR")
 
 
+def test_listing_delistings_and_settled_short_interest_pass_expected_params(qs, wire):
+    calls = wire(
+        paid([{"instrument_id": "us:AAPL", "reason": "merger_or_acquisition"}]),
+        paid([{"instrument_id": "us:AAPL", "short_interest": 125000000}]),
+    )
+    with qs.Client("private-key") as client:
+        listing = client.listing("us:AAPL")
+        delist = listing.delistings(limit=5)
+        si = listing.settled_short_interest(limit=3)
+    assert delist.first()["reason"] == "merger_or_acquisition"
+    assert si.first()["short_interest"] == 125000000
+    assert calls[0].url.path == "/api/v1/delistings"
+    assert calls[0].url.params["ticker"] == "us:AAPL" and calls[0].url.params["limit"] == "5"
+    assert calls[1].url.path == "/api/v1/settled-short-interest"
+    assert calls[1].url.params["ticker"] == "us:AAPL" and calls[1].url.params["limit"] == "3"
+
+
 def test_never_select_partial_or_fuzzy_matches(qs, wire):
     calls = wire(paid([listing_row("us:ABC")], cursor="more"), paid([listing_row("us:ABCD")]), paid([]))
     with qs.Client() as c:

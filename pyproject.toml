@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "quantset"
-version = "0.2.1"
+version = "0.2.2"
 description = "Point-in-time SEC EDGAR XBRL fundamentals, survivorship-free US & 67-country daily stock prices (1962-present, including delisted US stocks & UCITS ISINs), Form 13F/Form 4 ownership, 4,899 Form N-PORT ETF holdings, and AI agent tools (LangChain, CrewAI, PydanticAI, Official Claude MCP Connector). pandas and polars ready. 100 free credits on signup, no card."
 readme = "README.md"
 license = {text = "MIT"}
