@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "quantset"
-version = "0.2.2"
-description = "Point-in-time SEC EDGAR XBRL fundamentals, survivorship-free US & 67-country daily stock prices (1962-present, including delisted US stocks & UCITS ISINs), Form 13F/Form 4 ownership, 4,899 Form N-PORT ETF holdings, and AI agent tools (LangChain, CrewAI, PydanticAI, Official Claude MCP Connector). pandas and polars ready. 100 free credits on signup, no card."
+version = "0.2.3"
+description = "Point-in-time SEC EDGAR XBRL fundamentals, survivorship-free US & 67-country daily stock prices (1962-present, including delisted M&A tickers & UCITS ISINs), Form 13F/Form 4 ownership, 4,899 Form N-PORT & gold/crypto trust ETF holdings (SGOV, GLD, IBIT), Form 8-K earnings timestamps, consensus estimates, and AI agent tools (Hermes, LangChain, CrewAI, PydanticAI, listed in Anthropic's Claude & Claude Code Connectors Directory). pandas and polars ready. 100 free credits or x402 Base USDC."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -30,6 +30,11 @@ keywords = [
   "analyst-estimates",
   "earnings-calendar",
   "treasury-yields",
+  "delisted-stocks",
+  "short-interest",
+  "claude-code",
+  "hermes-agent",
+  "x402",
   "pandas",
   "polars",
   "mcp",
