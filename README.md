@@ -6,7 +6,7 @@
 
 Python 3.10+ SDK for survivorship-bias-free US & 67-country daily stock prices (1962–present, including [delisted US tickers](https://quantset.dev/datasets/delisted-us-stocks) and [European UCITS ETF ISINs](https://quantset.dev/datasets/global-equities-isin)), [point-in-time `as_of` SEC EDGAR XBRL financial statements](https://quantset.dev/datasets/point-in-time-sec-xbrl), [Form 13F & Form 4 ownership](https://quantset.dev/datasets/sec-13f-form-4), [4,899 Form N-PORT & physical gold/crypto trust ETF holdings (`SGOV`, `GLD`, `IBIT`)](https://quantset.dev/datasets/etf-holdings-nport), Form 8-K Item 2.02 earnings timestamps, consensus estimates, `x402` Base USDC machine payments, and agent toolkits (`langchain_tools`, `crewai_tools`, PydanticAI, Hermes Agent, plus the MCP server listed in **Anthropic's Claude & Claude Code Connectors Directory** at `https://api.quantset.dev/mcp`).
 
-[API reference](https://quantset.dev/docs/api) · [Datasets](https://quantset.dev/datasets) · [MCP server (25 tools)](https://quantset.dev/docs/mcp) · [Empirical data benchmark](https://quantset.dev/docs/data-benchmark) · [Point-in-time comparison](https://quantset.dev/compare/point-in-time-stock-apis) · [Stooq migration](https://quantset.dev/docs/switch/stooq)
+[API reference](https://quantset.dev/docs/api) · [Datasets](https://quantset.dev/datasets) · [MCP server (26 tools)](https://quantset.dev/docs/mcp) · [Empirical data benchmark](https://quantset.dev/docs/data-benchmark) · [Point-in-time comparison](https://quantset.dev/compare/point-in-time-stock-apis) · [Stooq migration](https://quantset.dev/docs/switch/stooq)
 
 ## Runnable Google Colab notebooks (zero signup, runs on `mw_demo`)
 

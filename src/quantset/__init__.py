@@ -145,6 +145,10 @@ class QuantsetError(httpx.HTTPStatusError):
         self.field = self.error.get("field")
         self.hint = self.error.get("hint")
         self.docs_url = self.error.get("docs_url")
+        self.signup_endpoint = self.error.get("signup_endpoint")
+        self.checkout_url = self.error.get("checkout_url")
+        self.owner_message = self.error.get("owner_message")
+        self.agent_directive = self.error.get("agent_directive")
         self.candidates = self.error.get("candidates")
         self.candidate_details = self.error.get("candidate_details")
         self.snapshot_id = self.error.get("snapshot_id")
@@ -160,6 +164,10 @@ class QuantsetError(httpx.HTTPStatusError):
             message += " Choose an instrument_id: " + ", ".join(self.candidates)
         if self.retry_after is not None:
             message += f" (Retry-After: {self.retry_after})"
+        if isinstance(self.owner_message, str) and self.owner_message:
+            message += f" | {self.owner_message}"
+        if response.status_code == 403 and self.code == "insufficient_access":
+            message += " (For standalone scripts, run `npx quantset init` or set QUANTSET_API_KEY.)"
         super().__init__(message, request=response.request, response=response)
 
     def to_dict(self) -> dict[str, Any]:
@@ -217,8 +225,9 @@ class Client:
         self._budget_lock = Lock() if credit_budget is not None else nullcontext()
         self.max_credits_per_request = _credit_limit(max_credits_per_request)
         self.workflow_id = workflow_id
+        self._origin = base_url.rstrip("/")
         self._http = httpx.Client(
-            base_url=base_url.rstrip("/") + "/api/v1/",
+            base_url=self._origin + "/api/v1/",
             headers={
                 "X-API-Key": api_key or os.getenv("QUANTSET_API_KEY") or "mw_demo",
                 "User-Agent": USER_AGENT,
@@ -266,6 +275,17 @@ class Client:
     def rate_card(self) -> dict[str, Any]:
         """Read the immutable version and billing rules effective now."""
         return self.get("billing/rate-card")
+
+    def search_docs(self, q: str, *, limit: int = 3) -> dict[str, Any]:
+        """Search endpoints, SDK examples, FMP/yfinance migrations and methodology (0 credits)."""
+        response = self._http.get(
+            f"{self._origin}/docs/search",
+            params={"q": q, "limit": limit},
+            headers={"Accept": "application/json"},
+        )
+        if not response.is_success:
+            raise QuantsetError(response)
+        return response.json()
 
     def _request(
         self, method: str, path: str, *, params=None, body=None, max_credits=None, workflow_id=None
@@ -779,6 +799,7 @@ get = _shortcut(Client.get)
 get_with_receipt = _shortcut(Client.get_with_receipt)
 post_with_receipt = _shortcut(Client.post_with_receipt)
 rate_card = _shortcut(Client.rate_card)
+search_docs = _shortcut(Client.search_docs)
 post = _shortcut(Client.post)
 prices = _shortcut(Client.prices)
 price_history = _shortcut(Client.price_history)

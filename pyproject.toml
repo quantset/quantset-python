@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "quantset"
-version = "0.2.3"
+version = "0.2.4"
 description = "Point-in-time SEC EDGAR XBRL fundamentals, survivorship-free US & 67-country daily stock prices (1962-present, including delisted M&A tickers & UCITS ISINs), Form 13F/Form 4 ownership, 4,899 Form N-PORT & gold/crypto trust ETF holdings (SGOV, GLD, IBIT), Form 8-K earnings timestamps, consensus estimates, and AI agent tools (Hermes, LangChain, CrewAI, PydanticAI, listed in Anthropic's Claude & Claude Code Connectors Directory). pandas and polars ready. 100 free credits or x402 Base USDC."
 readme = "README.md"
 license = {text = "MIT"}
@@ -72,7 +72,7 @@ test = ["pytest>=8"]
 [project.urls]
 Homepage = "https://quantset.dev"
 "Datasets Catalog" = "https://quantset.dev/datasets"
-"MCP Server (25 Tools)" = "https://quantset.dev/docs/mcp"
+"MCP Server (26 Tools)" = "https://quantset.dev/docs/mcp"
 "Empirical Data Benchmark" = "https://quantset.dev/docs/data-benchmark"
 "Point-in-Time APIs Compared" = "https://quantset.dev/compare/point-in-time-stock-apis"
 "Financial MCP Servers Compared" = "https://quantset.dev/compare/financial-mcp-servers"

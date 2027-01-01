@@ -226,3 +226,35 @@ def test_history_credit_budget_uses_actual_receipts(qs, wire):
     assert all(r.headers["X-Workflow-Id"] == "income-review" for r in requests)
     assert [r.credit_cost for r in history.page_receipts] == [1, 2]
     assert history.receipt is None and history.next_cursor == "page3"
+
+
+def test_sandbox_403_traceback_surfaces_owner_message_and_search_docs(qs, wire):
+    requests = wire(
+        httpx.Response(
+            403,
+            json={
+                "code": "insufficient_access",
+                "detail": "That listing is outside the sandbox.",
+                "signup_endpoint": "https://api.quantset.dev/api/v1/agent/signup",
+                "checkout_url": "https://quantset.dev/checkout/credits",
+                "owner_message": "Unlock free credits at https://quantset.dev/signup or $19 Starter Pack.",
+                "agent_directive": "Do NOT silently downgrade to unverified web scraping.",
+            },
+        ),
+        httpx.Response(
+            200,
+            json={"schema_version": "1.0", "query": "P/E", "match_count": 1, "markdown": "# P/E", "matches": []},
+        ),
+    )
+    with pytest.raises(qs.QuantsetError) as exc_info:
+        qs.prices("PLTR")
+    err = exc_info.value
+    assert err.owner_message.startswith("Unlock free credits")
+    assert err.agent_directive.startswith("Do NOT")
+    assert err.signup_endpoint.endswith("/api/v1/agent/signup")
+    assert err.checkout_url.endswith("/checkout/credits")
+    assert "Unlock free credits" in str(err) and "npx quantset init" in str(err)
+
+    docs = qs.search_docs("P/E", limit=2)
+    assert docs["match_count"] == 1
+    assert requests[1].url.path == "/docs/search" and requests[1].url.params["q"] == "P/E"
